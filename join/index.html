@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FlagMaster — Game invitation</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+         max-width: 680px; margin: 0 auto; padding: 3rem 1.2rem 4rem; text-align: center; }
+  h1 { font-size: 1.9rem; margin-bottom: 0.2rem; }
+  .tag { opacity: 0.75; margin-top: 0; }
+  .code { font: 700 2.6rem/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+          letter-spacing: 0.12em; margin: 1.6rem 0 0.6rem; }
+  .card { border: 1px solid rgba(128,128,128,0.35); border-radius: 14px;
+          padding: 1.4rem 1rem 1.8rem; margin: 2rem 0; }
+  button, .button { font: inherit; font-weight: 600; cursor: pointer;
+          border-radius: 10px; padding: 0.7rem 1.4rem; border: 1px solid transparent;
+          display: inline-block; text-decoration: none; }
+  .primary { background: #2e5ce6; color: #fff; }
+  .secondary { background: transparent; border-color: rgba(128,128,128,0.5); color: inherit; }
+  ol { text-align: left; max-width: 26rem; margin: 1.5rem auto 0; padding-left: 1.2rem; }
+  a { color: #2e5ce6; }
+  .foot { margin-top: 2.6rem; font-size: 0.9rem; opacity: 0.7; }
+</style>
+</head>
+<body>
+
+<h1>FlagMaster</h1>
+<p class="tag" id="tagline">Flags, capitals &amp; world map</p>
+
+<div class="card">
+  <p id="headline">You have been invited to a game</p>
+  <div class="code" id="code">------</div>
+  <button class="secondary" id="copy">Copy code</button>
+</div>
+
+<p><a class="button primary" id="store" href="/">Get FlagMaster</a></p>
+
+<ol id="steps">
+  <li>Install FlagMaster.</li>
+  <li>Open the app and pick Multiplayer.</li>
+  <li>Enter your name and the code above, then tap Join Game.</li>
+</ol>
+
+<p class="foot">Already have the app? Tap the invitation link again and FlagMaster
+opens the room for you.</p>
+
+<script>
+  // The App Store id only exists once the app is published. Until then the
+  // button points at the FlagMaster site instead of a dead App Store link.
+  var APP_STORE_ID = "";
+
+  var TEXT = {
+    en: {
+      tagline: "Flags, capitals & world map",
+      headline: "You have been invited to a game",
+      noCode: "This invitation link is incomplete",
+      code: "Copy code",
+      copied: "Copied",
+      store: "Get FlagMaster",
+      steps: ["Install FlagMaster.",
+              "Open the app and pick Multiplayer.",
+              "Enter your name and the code above, then tap Join Game."],
+      foot: "Already have the app? Tap the invitation link again and FlagMaster opens the room for you.",
+      askFriend: "Ask your friend to send the invitation again."
+    },
+    de: {
+      tagline: "Flaggen, Hauptstädte & Weltkarte",
+      headline: "Du bist zu einer Runde eingeladen",
+      noCode: "Dieser Einladungslink ist unvollständig",
+      code: "Code kopieren",
+      copied: "Kopiert",
+      store: "FlagMaster laden",
+      steps: ["FlagMaster installieren.",
+              "App öffnen und Multiplayer wählen.",
+              "Namen und den Code oben eintragen, dann auf Join Game tippen."],
+      foot: "App schon installiert? Tippe den Einladungslink noch einmal an, dann öffnet FlagMaster den Raum direkt.",
+      askFriend: "Bitte deinen Freund, die Einladung noch einmal zu schicken."
+    }
+  };
+
+  var ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+
+  // A room code, or "" when the candidate is not one. Both sources are
+  // checked, so /join/ABC234 and /join/?code=ABC234 behave the same.
+  function asCode(raw) {
+    var code = (raw || "").trim().toUpperCase();
+    if (code.length !== 6) return "";
+    for (var i = 0; i < code.length; i++) {
+      if (ALPHABET.indexOf(code[i]) === -1) return "";
+    }
+    return code;
+  }
+
+  function readCode() {
+    var last = location.pathname.split("/").filter(Boolean).pop() || "";
+    return asCode(last) || asCode(new URLSearchParams(location.search).get("code"));
+  }
+
+  var lang = (navigator.language || "en").toLowerCase().indexOf("de") === 0 ? "de" : "en";
+  var t = TEXT[lang];
+  var code = readCode();
+
+  document.documentElement.lang = lang;
+  document.getElementById("tagline").textContent = t.tagline;
+  document.getElementById("headline").textContent = code ? t.headline : t.noCode;
+  document.getElementById("code").textContent = code || "?";
+  document.getElementById("store").textContent = t.store;
+  document.getElementById("store").href =
+    APP_STORE_ID ? "https://apps.apple.com/app/id" + APP_STORE_ID : "/";
+  document.querySelector(".foot").textContent = t.foot;
+
+  var steps = document.getElementById("steps");
+  steps.innerHTML = "";
+  (code ? t.steps : [t.askFriend]).forEach(function (line) {
+    var item = document.createElement("li");
+    item.textContent = line;
+    steps.appendChild(item);
+  });
+
+  var copy = document.getElementById("copy");
+  copy.textContent = t.code;
+  if (!code) {
+    copy.style.display = "none";
+  } else {
+    copy.addEventListener("click", function () {
+      navigator.clipboard.writeText(code).then(function () {
+        copy.textContent = t.copied;
+        setTimeout(function () { copy.textContent = t.code; }, 2000);
+      });
+    });
+  }
+</script>
+
+</body>
+</html>

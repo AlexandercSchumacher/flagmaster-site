@@ -1,0 +1,15 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["S49YTMBRL8.com.alexanderschumacher.flagmaster"],
+        "components": [
+          {
+            "/": "/join/*",
+            "comment": "multiplayer room invitations"
+          }
+        ]
+      }
+    ]
+  }
+}
